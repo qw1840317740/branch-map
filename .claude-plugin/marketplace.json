@@ -1,0 +1,14 @@
+{
+  "name": "branch-map",
+  "description": "A branching map for brainstorming across routes in Codex.",
+  "owner": {
+    "name": "qw1840317740"
+  },
+  "plugins": [
+    {
+      "name": "branch-map",
+      "source": "./",
+      "description": "Track, compare, and combine brainstorming routes as the conversation evolves."
+    }
+  ]
+}

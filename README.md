@@ -1,0 +1,71 @@
+<div align="center">
+  <img src="assets/banner.svg" alt="Branch Map：边聊边画，跨路线综合" width="100%">
+  <p><strong>用 Codex 头脑风暴时，把每条路线、每次转向和最后的合流留在同一张图里。</strong></p>
+  <p><a href="#start">快速开始</a> · <a href="#demo">看演示</a> · <a href="#install">安装</a></p>
+</div>
+
+<a id="start"></a>
+
+## 快速开始
+
+在 Codex 里输入：
+
+```text
+$branch-map 帮我边聊边画。我有四周、一个人，想验证一个报价管理工具。
+A 做网页，B 先靠人工服务，C 做表格模板。今天先看 A。
+```
+
+接着像平时一样聊。比如「先切到 B，把 C 搁置」「刚访谈了三个人，这会影响哪条路线？」「把 A 和 B 串起来，C 有什么能复用？」
+
+| 对话里发生的变化 | 图怎么更新 |
+| --- | --- |
+| 切到另一条路线 | 移动当前焦点，保留原路线和已经得到的结论 |
+| 出现新证据或约束 | 更新所有受影响的路线，用虚线标出跨路线关系 |
+| 想把几条路合起来 | 画出一个候选方案，标明各条路线的贡献、顺序和验证条件 |
+| 暂时不做某条路线 | 标记为搁置，保留路线编号和取舍依据 |
+
+<a id="demo"></a>
+
+## 三条路线怎么合流
+
+客户愿意发旧报价，但不愿把字段重新填一遍。于是先人工收集样本，用表格验证字段，字段稳定后再做网页导入。
+
+```mermaid
+flowchart LR
+    Q["四周内验证报价管理需求"]
+    Q --> A["A · 网页导入"]
+    Q --> B["B · 人工整理"]
+    Q --> C["C · 内部字段表"]
+    Q --> D["D · 先验证，再做导入"]
+    B -. 提供真实样本 .-> D
+    C -. 验证通用字段 .-> D
+    D -. 字段稳定后投入 .-> A
+```
+
+[查看完整三轮对话和每一轮的图](examples/quote-workflow.md)
+
+<a id="install"></a>
+
+## 安装到 Codex
+
+```bash
+codex plugin marketplace add qw1840317740/branch-map
+codex plugin add branch-map@branch-map
+```
+
+私有仓库需要先用有访问权限的 GitHub 账户配置 Git。安装完后，在新的 Codex 会话里输入 `$branch-map`。插件仅包含 Skill，无运行时依赖。
+
+<details>
+<summary>没有 Codex 插件命令时，安装 Skill 文件</summary>
+
+```bash
+git clone https://github.com/qw1840317740/branch-map.git
+mkdir -p ~/.agents/skills/branch-map
+cp branch-map/skills/branch-map/SKILL.md ~/.agents/skills/branch-map/SKILL.md
+```
+
+</details>
+
+图默认跟着当前对话走。想带到下一次会话，可以说「把当前分叉图保存成 Markdown」。支持 Mermaid 的客户端会画图，也可以请 Codex 用同一组路线编号给出纯文字版。
+
+[查看 Skill 源文件](skills/branch-map/SKILL.md)
