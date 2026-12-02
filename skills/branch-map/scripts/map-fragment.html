@@ -1,0 +1,68 @@
+<div id="branch-map-MAP_REVISION" class="branch-map" data-topic="MAP_TOPIC">
+  <style>
+    #branch-map-MAP_REVISION svg { display: block; width: min(100%, 42rem); height: auto; margin-inline: auto; }
+    #branch-map-MAP_REVISION .graph > polygon { fill: none; }
+    #branch-map-MAP_REVISION .node a:hover path,
+    #branch-map-MAP_REVISION .node a:focus-visible path { stroke: var(--ring, #245f86); stroke-width: 2.5; }
+    #branch-map-MAP_REVISION .node text { fill: var(--foreground, #1b313c); }
+    #branch-map-MAP_REVISION .node path[fill="#ffffff"] { fill: var(--card, #fff); stroke: var(--border, #a7bac2); }
+    #branch-map-MAP_REVISION .node path[fill="#183642"] { fill: var(--primary, #183642); stroke: var(--primary, #183642); }
+    #branch-map-MAP_REVISION .node path[fill="#183642"] ~ text { fill: var(--primary-foreground, #fff); }
+    #branch-map-MAP_REVISION .node path[fill="#d9f3e7"] { fill: var(--accent, #d9f3e7); stroke: var(--ring, #28725a); }
+    #branch-map-MAP_REVISION .node path[fill="#d9f3e7"] ~ text { fill: var(--accent-foreground, #1b313c); }
+    #branch-map-MAP_REVISION .edge text { fill: var(--muted-foreground, #334e69); }
+    #branch-map-MAP_REVISION .route-action { margin-block-start: .4rem; }
+  </style>
+  MAP_SVG
+  <p class="route-action text-small text-muted" role="status" hidden></p>
+  <script>
+    (() => {
+      const map = document.getElementById("branch-map-MAP_REVISION");
+      const status = map.querySelector(".route-action");
+      const graph = map.querySelector("svg");
+      graph.setAttribute("role", "group");
+      graph.setAttribute("aria-label", map.dataset.topic);
+      let sending = false;
+
+      for (const link of map.querySelectorAll(".node a")) {
+        const id = link.getAttribute("href") || link.getAttribute("xlink:href");
+        if (!id?.startsWith("#route-")) continue;
+        const route = id.slice("#route-".length);
+        link.classList.add("cursor-interaction");
+        link.removeAttribute("xlink:title");
+        link.setAttribute("href", id);
+        link.setAttribute("role", "link");
+        link.setAttribute("aria-label", route === "ROOT" ? "回到全局" : "转到路线 " + route);
+        link.addEventListener("click", async (event) => {
+          event.preventDefault();
+          if (sending) return;
+          const action = route === "ROOT" ? "回到全局" : "切到路线 " + route;
+          const shortPrompt = "$branch-map " + action;
+          status.hidden = false;
+          if (typeof window.openai?.sendFollowUpMessage === "function") {
+            sending = true;
+            try {
+              await window.openai.sendFollowUpMessage({
+                title: action,
+                prompt: shortPrompt + "。沿用「" + map.dataset.topic + "」这张图。保留其他路线，简短继续。",
+              });
+              status.textContent = action;
+              return;
+            } catch {
+              status.textContent = "在聊天中发送 " + shortPrompt;
+              return;
+            } finally {
+              sending = false;
+            }
+          }
+          try {
+            await navigator.clipboard.writeText(shortPrompt);
+            status.textContent = "已复制 · 回到聊天发送 " + shortPrompt;
+          } catch {
+            status.textContent = "在聊天中发送 " + shortPrompt;
+          }
+        });
+      }
+    })();
+  </script>
+</div>

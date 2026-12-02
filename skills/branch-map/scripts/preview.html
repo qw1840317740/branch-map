@@ -20,7 +20,7 @@
     h1 { font-size: 1.05rem; margin: 0; }
     p { font-size: .88rem; color: #425d67; margin: 0; }
     main { padding: clamp(.5rem, 3vw, 2rem); text-align: center; }
-    img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+    iframe { width: 100%; border: 0; }
   </style>
 </head>
 <body>
@@ -29,18 +29,30 @@
     <p id="status" role="status">等待第一张图</p>
   </header>
   <main>
-    <a id="map" href="./latest.png" target="_blank" rel="noopener" hidden aria-label="打开原尺寸分叉图"></a>
+    <iframe id="map" title="分叉图 · 点击路线获取切换指令" hidden></iframe>
     <noscript><a href="./latest.png">打开当前分叉图</a></noscript>
   </main>
   <script>
     const map = document.querySelector("#map");
     const status = document.querySelector("#status");
     let tag;
+    let resize;
+
+    map.addEventListener("load", () => {
+      if (!map.contentDocument?.querySelector(".branch-map")) return;
+      resize?.disconnect();
+      map.hidden = false;
+      const body = map.contentDocument.body;
+      resize = new ResizeObserver(() => {
+        map.style.height = Math.ceil(body.getBoundingClientRect().height + 16) + "px";
+      });
+      resize.observe(body);
+    });
 
     async function refresh() {
       try {
         const headers = tag ? { "If-None-Match": tag } : {};
-        const response = await fetch("./latest.png", { cache: "no-store", headers });
+        const response = await fetch("./latest-map.html", { cache: "no-store", headers });
         if (response.status === 304) {
           status.textContent = "自动更新中";
           return;
@@ -48,18 +60,9 @@
         if (response.status === 404 && !tag) return;
         if (!response.ok) throw new Error(response.status);
 
-        const image = new Image();
-        image.alt = "当前分叉规划图";
-        image.src = URL.createObjectURL(await response.blob());
-        try {
-          await image.decode();
-          map.replaceChildren(image);
-          map.hidden = false;
-          tag = response.headers.get("ETag");
-          status.textContent = "自动更新中";
-        } finally {
-          URL.revokeObjectURL(image.src);
-        }
+        map.srcdoc = "<!doctype html><meta charset=utf-8>" + await response.text();
+        tag = response.headers.get("ETag");
+        status.textContent = "自动更新中";
       } catch {
         status.textContent = tag ? "暂时离线，正在重连" : "正在连接预览";
       } finally {

@@ -1,6 +1,6 @@
 {
   "name": "branch-map",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Build and update a branching plan while brainstorming in conversation.",
   "author": {
     "name": "qw1840317740"
