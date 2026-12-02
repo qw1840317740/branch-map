@@ -53,7 +53,7 @@ codex plugin marketplace add qw1840317740/branch-map
 codex plugin add branch-map@branch-map
 ```
 
-私有仓库需要先用有访问权限的 GitHub 账户配置 Git。安装完后，在新的 Codex 会话里输入 `$branch-map`。插件仅包含 Skill，无运行时依赖。
+安装完后，在新的 Codex 会话里输入 `$branch-map`。插件仅包含 Skill，无运行时依赖。
 
 <details>
 <summary>没有 Codex 插件命令时，安装 Skill 文件</summary>
