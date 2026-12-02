@@ -24,6 +24,7 @@ A 做网页，B 先靠人工服务，C 做表格模板。今天先看 A。
 | 想把几条路合起来 | 画出一个候选方案，标明各条路线的贡献、先后顺序和改判条件 |
 | 暂时不做某条路线 | 标记为搁置，保留路线编号和取舍依据 |
 | 分支太多 | 说「展开 B」看细节，或说「回到全局」回到路线总览 |
+| 想边聊边看图 | 每次分叉图变化时发送新图片，也可以打开自动更新的预览页 |
 | 想下次接着聊 | 保存成 Markdown，再从文件恢复路线、证据、跨路线关系和焦点 |
 
 <a id="demo"></a>
@@ -55,7 +56,7 @@ codex plugin marketplace add qw1840317740/branch-map
 codex plugin add branch-map@branch-map
 ```
 
-安装完后，在新的 Codex 会话里输入 `$branch-map`。插件仅包含 Skill，无运行时依赖。
+安装完后，在新的 Codex 会话里输入 `$branch-map`。生成图片需要 Python 3.8+ 和 Graphviz 的 `dot`。环境缺少这些工具时，仍可用 Mermaid 或文字查看路线。
 
 已安装的用户可以运行 `codex plugin marketplace upgrade branch-map` 刷新插件来源。
 
@@ -65,10 +66,14 @@ codex plugin add branch-map@branch-map
 ```bash
 git clone https://github.com/qw1840317740/branch-map.git
 mkdir -p ~/.agents/skills/branch-map
-cp branch-map/skills/branch-map/SKILL.md ~/.agents/skills/branch-map/SKILL.md
+cp -R branch-map/skills/branch-map/. ~/.agents/skills/branch-map/
 ```
 
 </details>
+
+## 实时看图
+
+说「`$branch-map` 边聊边画，打开实时预览」。把预览页留在旁边，每轮有新路线、发现或取舍时，图会自动更新。也可以直接在聊天里看每轮的图片，之前的图片仍保留当时的样子。
 
 图默认跟着当前对话走。说「把当前分叉图保存成 Markdown」会生成 `branch-map.md`，也可以指定路径。下一次会话可输入「`$branch-map` 从 `branch-map.md` 继续，先展开 B」。支持 Mermaid 的客户端会画图，也可以请 Codex 用同一组路线编号给出纯文字版。
 

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Branch Map · 实时分叉图</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f7f7; color: #1b313c; font: 1rem/1.5 system-ui, sans-serif; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem 1rem;
+      padding: .9rem clamp(1rem, 4vw, 2.5rem);
+      border-bottom: 1px solid #c9d9db;
+      background: #fff;
+    }
+    h1 { font-size: 1.05rem; margin: 0; }
+    p { font-size: .88rem; color: #425d67; margin: 0; }
+    main { padding: clamp(.5rem, 3vw, 2rem); text-align: center; }
+    img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Branch Map · 实时分叉图</h1>
+    <p id="status" role="status">等待第一张图</p>
+  </header>
+  <main>
+    <a id="map" href="./latest.png" target="_blank" rel="noopener" hidden aria-label="打开原尺寸分叉图"></a>
+    <noscript><a href="./latest.png">打开当前分叉图</a></noscript>
+  </main>
+  <script>
+    const map = document.querySelector("#map");
+    const status = document.querySelector("#status");
+    let tag;
+
+    async function refresh() {
+      try {
+        const headers = tag ? { "If-None-Match": tag } : {};
+        const response = await fetch("./latest.png", { cache: "no-store", headers });
+        if (response.status === 304) {
+          status.textContent = "自动更新中";
+          return;
+        }
+        if (response.status === 404 && !tag) return;
+        if (!response.ok) throw new Error(response.status);
+
+        const image = new Image();
+        image.alt = "当前分叉规划图";
+        image.src = URL.createObjectURL(await response.blob());
+        try {
+          await image.decode();
+          map.replaceChildren(image);
+          map.hidden = false;
+          tag = response.headers.get("ETag");
+          status.textContent = "自动更新中";
+        } finally {
+          URL.revokeObjectURL(image.src);
+        }
+      } catch {
+        status.textContent = tag ? "暂时离线，正在重连" : "正在连接预览";
+      } finally {
+        setTimeout(refresh, 1500);
+      }
+    }
+
+    refresh();
+  </script>
+</body>
+</html>

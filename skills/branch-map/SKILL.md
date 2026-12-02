@@ -1,6 +1,6 @@
 ---
 name: branch-map
-description: Build and update a branching plan while brainstorming in conversation. Use to explore several routes, switch between an overview and a focused branch, carry evidence across branches, or save and resume a map. Trigger phrases include 头脑风暴分叉图、边聊边画、展开路线、回到全局、把两条路线合起来、从分叉图继续.
+description: Build and update a branching plan while brainstorming in conversation. Use to explore routes, see the changing map as an image or live preview, switch between views, carry evidence across branches, or save and resume. Trigger phrases include 头脑风暴分叉图、边聊边画、实时看图、展开路线、回到全局、把两条路线合起来、从分叉图继续.
 ---
 
 # 头脑风暴分叉图
@@ -23,7 +23,8 @@ Maintain one evolving map per decision. Use the user's language and respond to t
 
 - Default to an overview with the root, main routes, the current focus, and decision-relevant cross-links. Shorten or omit child nodes as the map grows and keep their IDs in a compact text index, with statuses or reasons that matter. Keep both ends of every drawn edge visible. Mention important off-screen links in text.
 - For requests such as “只看 B” or “展开 B”, show that route, its subroutes, relevant shared constraints, and links to other routes that affect it. For “回到全局”, restore the overview and keep the same IDs, facts, and statuses. Changing view alone leaves decisions intact.
-- Draw at most one fenced `mermaid` flowchart in a reply. Use solid arrows for the tree and labeled dotted arrows for cross-links. Use stable ASCII node IDs and short quoted plain-text labels. Keep the layout direction and node declaration order consistent where practical. Offer the same view as a compact text outline when Mermaid is unavailable or the user prefers text.
+- For each visual update or a request to open the live preview, follow [the image and live preview workflow](references/live-preview.md). Show the new PNG in the same reply when the renderer is available. Keep using the same output directory throughout the discussion so an open preview can follow it.
+- As a fallback, use one fenced `mermaid` flowchart with solid arrows for the tree and labeled dotted arrows for cross-links. Use stable ASCII node IDs and short quoted plain-text labels. Offer the same view as a compact text outline when diagrams are unavailable or the user prefers text.
 
 ```mermaid
 flowchart TD
