@@ -72,6 +72,10 @@ cp -R branch-map/skills/branch-map/. ~/.agents/skills/branch-map/
 
 </details>
 
+## 在 Claude 里点图接着聊
+
+`mcp/` 里有一个 MCP App：在 Claude 桌面版或网页版的对话里显示可点击的分叉图。点一条路线选「聊这条」，Claude 直接接着聊；「先放一放」「不做了」在图上立刻生效，不用等回复。安装方法见 [mcp/README.md](mcp/README.md)。
+
 ## 实时看图
 
 说「`$branch-map` 边聊边画，打开实时预览」。把预览页留在旁边，每轮有新路线、发现或取舍时，图会自动更新。也可以直接在聊天里看每轮的图片，之前的图片仍保留当时的样子。

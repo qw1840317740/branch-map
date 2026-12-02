@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branch Map</title>
+<style>
+  :root {
+    --bg: #f3f7f7; --card: #fff; --ink: #1b313c; --muted: #6b7f88; --line: #a7bac2;
+    --focus-bg: #d9f3e7; --focus: #28725a; --cand-bg: #fff8e6; --cand: #b08a2e;
+    --aside-bg: #eef1f2; --aside: #c3ced3; --root: #183642; --link: #375e86; --tree: #9db3b8;
+  }
+  [data-theme="dark"] {
+    --bg: #14191c; --card: #1f2629; --ink: #e6edf0; --muted: #93a4ab; --line: #3b4a51;
+    --focus-bg: #173a2e; --focus: #4fb38d; --cand-bg: #3a3220; --cand: #d6b25a;
+    --aside-bg: #1a1f22; --aside: #36434a; --root: #2b5466; --link: #7fa7d1; --tree: #4d6168;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; color: var(--ink);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+  #app { overflow-x: auto; padding: 4px; }
+  .board { position: relative; display: flex; flex-direction: column; align-items: center; gap: 48px;
+    padding: 18px; background: var(--bg); border-radius: 14px; min-width: max-content; }
+  .wires { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+  .wires.labels { z-index: 2; }
+  .wires .tree { fill: none; stroke: var(--tree); stroke-width: 1.5; }
+  .wires .link { fill: none; stroke: var(--link); stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .wires .head-tree { fill: var(--tree); } .wires .head-link { fill: var(--link); }
+  .wires .label { font-size: 12px; fill: var(--link); text-anchor: middle; paint-order: stroke;
+    stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+  button { font: inherit; color: inherit; }
+  .root { position: relative; z-index: 1; max-width: 560px; padding: 12px 20px; border: 0; border-radius: 12px;
+    background: var(--root); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .root.overview { cursor: default; box-shadow: 0 0 0 3px var(--focus-bg); }
+  .row { display: flex; gap: 40px; align-items: flex-start; }
+  .main { display: flex; gap: 24px; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 26px; width: 210px; }
+  .aside { display: flex; flex-direction: column; gap: 14px; width: 190px; padding: 10px; border-radius: 12px;
+    border: 1px dashed var(--aside); }
+  .aside-title { color: var(--muted); font-size: 12px; text-align: center; }
+  .cands { display: flex; gap: 24px; margin-top: 56px; }
+  .cands .card { width: 260px; }
+  .card { position: relative; z-index: 1; }
+  .face { display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 10px 12px; text-align: left;
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 11px; cursor: pointer;
+    transition: transform .08s ease, box-shadow .12s ease; }
+  .face:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,.08); }
+  .face:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .title { font-weight: 600; font-size: 14.5px; }
+  .meta { color: var(--muted); font-size: 11.5px; }
+  .note { font-size: 12.5px; color: var(--muted); }
+  .s-current .face { background: var(--focus-bg); border: 2.5px solid var(--focus); }
+  .s-testing .face { border-color: var(--focus); }
+  .s-candidate .face { background: var(--cand-bg); border: 1.5px dashed var(--cand); }
+  .s-chosen .face { background: var(--focus-bg); border-color: var(--focus); }
+  .s-parked .face, .s-rejected .face { background: var(--aside-bg); border: 1.5px dashed var(--aside); }
+  .s-parked .title, .s-rejected .title { color: var(--muted); }
+  .s-rejected .title { text-decoration: line-through; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .actions button { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card);
+    font-size: 12.5px; cursor: pointer; }
+  .actions .primary { background: var(--focus); border-color: var(--focus); color: #fff; font-weight: 600; }
+  #toast { position: sticky; left: 0; bottom: 0; margin: 8px 4px 0; padding: 8px 12px; border-radius: 9px;
+    background: var(--root); color: #fff; font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" hidden></div>
+<script type="module">/*VIEW_JS*/</script>
+</body>
+</html>

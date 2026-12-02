@@ -1,0 +1,23 @@
+{
+  "name": "branch-map-mcp",
+  "version": "0.1.0",
+  "description": "Branch Map as an interactive MCP App",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.7.5",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "type": "module",
+  "private": true,
+  "bin": {
+    "branch-map-mcp": "dist/server.js"
+  }
+}
