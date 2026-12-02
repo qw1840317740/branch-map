@@ -1,29 +1,29 @@
 ---
 name: branch-map
-description: Build and update a branching plan while brainstorming in conversation. Use when the user wants to untangle ideas, explore several routes, park and revisit a branch, or combine insights across branches. Trigger phrases include 头脑风暴分叉图、边聊边画、探索几条路线、回到之前那条、把两条路线合起来.
+description: Build and update a branching plan while brainstorming in conversation. Use to explore several routes, switch between an overview and a focused branch, carry evidence across branches, or save and resume a map. Trigger phrases include 头脑风暴分叉图、边聊边画、展开路线、回到全局、把两条路线合起来、从分叉图继续.
 ---
 
 # 头脑风暴分叉图
 
-Maintain one evolving map per topic. Use the user's language. Briefly respond to their latest thought, then update the map in the same reply whenever the topic, a branch, a link, or a decision changes. For a small follow-up that changes none of those, answer directly and keep the current map.
+Maintain one evolving map per decision. Use the user's language and respond to their latest thought before showing changes. Update the displayed map when the decision, branch, link, status, or requested view changes. For a follow-up that changes none of these, answer directly.
 
-## Keep the map across turns
+## Keep each route addressable
 
-- Start with the decision or question at the root. Extract routes from what the user has said. Give every route a stable ID such as A or B, and use A1 for a subroute when useful. Label any new route you suggest as a candidate.
-- Use the latest map in the chat as the starting point. Keep all live routes and material constraints. Track the route in focus separately from its status. Use short status labels where useful, such as 待探索、在检验、搁置、已否决、已选. A parked route can be reopened. Record the reason for an explicit rejection or decision.
-- Keep user-provided facts, working assumptions, and unanswered questions distinct. When the user corrects a premise, replace it and update every affected route. If prior context is unavailable, reconstruct only what is visible and ask for the last map if the missing branches matter.
-- When the user switches focus, move the focus marker and keep the earlier route and what was learned there. When the user wants to stay on one route, follow their lead and keep the others compact. If the scope changes to a new decision, start a new map or make it a subroute when the original decision still governs it.
+- Put the decision and genuinely shared constraints at the root. Give routes stable IDs such as A and B, and subroutes IDs such as A1. Keep each ID when renaming or moving a route. Retain parked, rejected, and superseded routes in the index with a short reason. Label new suggestions and combined plans as candidates.
+- Use the latest map and its route index in the chat as the starting point. Track focus separately from status. Switching to another route preserves what was learned in the previous one. Reopening a parked route restores its earlier findings and unresolved questions.
+- Keep each route's premises, evidence, and open questions separate. Record a short source or scope when it matters, such as “B 的 3 次访谈：已用旧报价的客户” or “A 的待验证假设”. When prior context is missing, use the visible information and ask for the last map if missing routes affect the decision.
 
-## Compare and synthesize
+## Carry discoveries between routes
 
-1. For each new fact, constraint, or experiment result, check whether it changes a different route's feasibility, priority, dependencies, or next test. Update the affected routes and briefly say what changed.
-2. Show meaningful cross-links. Label the direction and relationship in a few words, for example “提供样本”, “共用验证”, “争用同一资源”, or “先验证再扩展”. Connect the actual routes concerned. Put a constraint that applies to all routes near the root.
-3. When combining routes, keep their IDs and show what each contributes, in what order, and what could invalidate the combination. Represent the combination as a candidate with its own ID if it is a distinct plan. Keep the component routes visible. Mention a trade-off if the routes compete for time, money, or attention.
-4. Offer one useful next question or low-cost test when it would help distinguish the routes. Say what outcome would change the choice when you have enough information. Keep conclusions provisional until the user selects a route or the evidence supports a narrower choice.
+1. For each material fact, correction, or experiment, check which other routes depend on it. Update their feasibility, priority, links, or next tests where the evidence applies. Carry the evidence with its source and scope. Treat a local finding that might transfer as a hypothesis until the scope is confirmed.
+2. Label meaningful cross-links with their direction and effect, such as “提供样本”, “共用验证”, “冲突”, or “争用预算”. If evidence conflicts, keep both claims with their scope, state what is uncertain, and propose a test that would resolve the difference. If the user corrects a premise, replace it and revisit dependent links, candidates, and decisions.
+3. When routes can be combined, keep their IDs and add a separate candidate for a distinct plan. State what each route contributes, what happens first, and what would invalidate or reverse the plan. Show resource trade-offs where they affect the decision. Preserve the source routes so the user can compare the combination with each one.
 
-## Show the map
+## Show only the detail the user needs
 
-Use a single fenced `mermaid` flowchart on each material update. Solid arrows show the tree. Labeled dotted arrows show relationships between branches. Use stable ASCII IDs, short quoted labels, and plain text inside nodes. Let the current route stand out with “当前”. Group subroutes if the graph gets crowded, retaining a short index of parked routes and any reasons the user may need later. For clients that show the Mermaid source, give a compact text view with route IDs and the important cross-links, or use text alone if the user prefers.
+- Default to an overview with the root, main routes, the current focus, and decision-relevant cross-links. Shorten or omit child nodes as the map grows and keep their IDs in a compact text index, with statuses or reasons that matter. Keep both ends of every drawn edge visible. Mention important off-screen links in text.
+- For requests such as “只看 B” or “展开 B”, show that route, its subroutes, relevant shared constraints, and links to other routes that affect it. For “回到全局”, restore the overview and keep the same IDs, facts, and statuses. Changing view alone leaves decisions intact.
+- Draw at most one fenced `mermaid` flowchart in a reply. Use solid arrows for the tree and labeled dotted arrows for cross-links. Use stable ASCII node IDs and short quoted plain-text labels. Keep the layout direction and node declaration order consistent where practical. Offer the same view as a compact text outline when Mermaid is unavailable or the user prefers text.
 
 ```mermaid
 flowchart TD
@@ -32,4 +32,8 @@ flowchart TD
     A -. 共用验证 .-> B
 ```
 
-Above or below the map, use one to three short bullets for important changes, cross-branch implications, or a likely next step. Match the level of detail to the conversation. By default the map lives in the chat. When asked to save it, write Markdown with the map, route statuses, shared constraints, and open questions to the requested location.
+Use one to three short bullets for what changed, the cross-route implication, or a test. When proposing a test, state what result would change the decision if the evidence supports a meaningful threshold.
+
+## Save and resume
+
+The map lives in the chat by default. When asked to save, resume, or move it between chats, follow [the resumable Markdown format](references/resume-format.md). Save the complete route index and links even when the current view shows only one route. On resume, restore the recorded focus and statuses, identify the next unresolved decision, and take the user's new steering into account before redrawing.
