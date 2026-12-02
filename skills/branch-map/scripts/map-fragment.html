@@ -4,12 +4,14 @@
     #branch-map-MAP_REVISION .graph > polygon { fill: none; }
     #branch-map-MAP_REVISION .node a:hover path,
     #branch-map-MAP_REVISION .node a:focus-visible path { stroke: var(--ring, #245f86); stroke-width: 2.5; }
-    #branch-map-MAP_REVISION .node text { fill: var(--foreground, #1b313c); }
+    #branch-map-MAP_REVISION .node text[fill="#1b313c"] { fill: var(--foreground, #1b313c); }
+    #branch-map-MAP_REVISION .node text:is([fill="#7a8c94"], [fill="#47606b"], [fill="#9aa8ae"]) { fill: var(--muted-foreground, #6b7f88); }
+    #branch-map-MAP_REVISION .node path:is([fill="#eef1f2"], [fill="#fffdf3"]) { fill: var(--muted, #eef1f2); }
     #branch-map-MAP_REVISION .node path[fill="#ffffff"] { fill: var(--card, #fff); stroke: var(--border, #a7bac2); }
     #branch-map-MAP_REVISION .node path[fill="#183642"] { fill: var(--primary, #183642); stroke: var(--primary, #183642); }
     #branch-map-MAP_REVISION .node path[fill="#183642"] ~ text { fill: var(--primary-foreground, #fff); }
     #branch-map-MAP_REVISION .node path[fill="#d9f3e7"] { fill: var(--accent, #d9f3e7); stroke: var(--ring, #28725a); }
-    #branch-map-MAP_REVISION .node path[fill="#d9f3e7"] ~ text { fill: var(--accent-foreground, #1b313c); }
+    #branch-map-MAP_REVISION .node path[fill="#d9f3e7"] ~ text[fill="#1b313c"] { fill: var(--accent-foreground, #1b313c); }
     #branch-map-MAP_REVISION .edge text { fill: var(--muted-foreground, #334e69); }
     #branch-map-MAP_REVISION .route-action { margin-block-start: .4rem; }
   </style>

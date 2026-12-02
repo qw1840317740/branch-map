@@ -11,14 +11,74 @@ import re
 import subprocess
 import sys
 from tempfile import NamedTemporaryFile
-from textwrap import wrap
+import unicodedata
 from urllib.parse import urlsplit
+
+
+STATUSES = {
+    # key: (shown text, fill, border, text color, border style)
+    "current": ("正在聊", "#D9F3E7", "#28725A", "#1B313C", "solid"),
+    "todo": ("还没聊", "#FFFFFF", "#A7BAC2", "#1B313C", "solid"),
+    "testing": ("在试", "#FFFFFF", "#28725A", "#1B313C", "solid"),
+    "candidate": ("新想法", "#FFFDF3", "#B08A2E", "#1B313C", "dashed"),
+    "chosen": ("就这么办", "#D9F3E7", "#28725A", "#1B313C", "solid"),
+    "parked": ("先放一放", "#EEF1F2", "#C3CED3", "#7A8C94", "dashed"),
+    "rejected": ("不做了", "#EEF1F2", "#C3CED3", "#9AA8AE", "dotted"),
+}
+
+
+def width(char):
+    return 2 if unicodedata.east_asian_width(char) in "WF" else 1
+
+
+def wrap_text(text, limit=26):
+    """Wrap mixed Chinese and Latin text by display width, with balanced line lengths."""
+    text = " ".join(str(text).split())
+    total = sum(width(char) for char in text)
+    if total > limit:
+        rows = -(-total // limit)
+        limit = -(-total // rows) + 1
+    lines, line, used = [], "", 0
+    for char in text:
+        if used + width(char) > limit and line:
+            lines.append(line.strip())
+            line, used = "", 0
+        line += char
+        used += width(char)
+    if line.strip():
+        lines.append(line.strip())
+    return lines
 
 
 def quote(text):
     """Quote plain text for a DOT label, with controlled line breaks."""
-    lines = wrap(" ".join(text.split()), width=24)
+    lines = wrap_text(text, 22)
     return '"' + r"\n".join(line.replace("\\", r"\\").replace('"', r'\"') for line in lines) + '"'
+
+
+def html_lines(text, limit, size, color, bold=False):
+    body = "<BR/>".join(escape(line, quote=False) for line in wrap_text(text, limit))
+    if bold:
+        body = f"<B>{body}</B>"
+    return f'<FONT POINT-SIZE="{size}" COLOR="{color}">{body}</FONT>'
+
+
+def node_label(node, focus):
+    """Title in plain words, then route ID and status, then one line of what is known."""
+    node_id = node["id"]
+    title = node.get("title") or node.get("label", "")
+    if node_id == "ROOT":
+        rows = [html_lines(title, 40, 15, "#FFFFFF", bold=True)]
+    else:
+        status = "current" if node_id == focus else node.get("status")
+        shown = STATUSES[status][0] if status in STATUSES else (status or "")
+        color = STATUSES.get(status, STATUSES["todo"])[3]
+        rows = [html_lines(title, 26, 13, color, bold=True),
+                html_lines(f"{node_id} · {shown}" if shown else node_id, 26, 9, "#7A8C94")]
+        if node.get("note"):
+            rows.append(html_lines(node["note"], 28, 10, "#47606B"))
+    cells = "".join(f"<TR><TD>{row}</TD></TR>" for row in rows)
+    return f'<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">{cells}</TABLE>>'
 
 
 def graph_source(model):
@@ -32,30 +92,45 @@ def graph_source(model):
     focus = model.get("focus")
     if focus is not None and focus not in ids:
         raise ValueError("The focus must be visible in the current view.")
+    for edge in edges:
+        if edge["from"] not in ids or edge["to"] not in ids:
+            raise ValueError(f"Edge {edge['from']} → {edge['to']} references a hidden or missing node.")
+    routes = [edge["to"] for edge in edges if edge["from"] == "ROOT" and not edge.get("label")]
 
     lines = [
         "digraph map {",
-        '  graph [bgcolor="#F3F7F7", pad=0.25, nodesep=0.35, ranksep=0.50];',
-        '  node [shape=box, style="rounded,filled", fontname="sans-serif", fontsize=12,',
-        '        fontcolor="#1B313C", fillcolor="#FFFFFF", color="#A7BAC2", margin="0.19,0.13"];',
-        '  edge [color="#608381", arrowsize=0.65, fontname="sans-serif", fontsize=10, fontcolor="#334E69"];',
+        '  graph [bgcolor="#F3F7F7", pad=0.3, nodesep=0.45, ranksep=0.6, splines=true];',
+        '  node [shape=box, style="rounded,filled", fontname="sans-serif",',
+        '        fillcolor="#FFFFFF", color="#A7BAC2", margin="0.22,0.14"];',
+        '  edge [color="#9DB3B8", arrowsize=0.6, fontname="sans-serif", fontsize=10, fontcolor="#375E86"];',
     ]
     for node in nodes:
         node_id = node["id"]
-        label = node["label"] if node_id == "ROOT" else f"{node_id} · {node['label']}"
-        attrs = [f"label={quote(label)}", f'URL="#route-{node_id}"', 'tooltip=""']
+        attrs = [f"label={node_label(node, focus)}", f'URL="#route-{node_id}"', 'tooltip=""']
         if node_id == "ROOT":
-            attrs += ['fillcolor="#183642"', 'color="#183642"', 'fontcolor="#FFFFFF"']
-        elif node_id == focus:
-            attrs += ['fillcolor="#D9F3E7"', 'color="#28725A"', "penwidth=2"]
+            attrs += ['fillcolor="#183642"', 'color="#183642"']
+        else:
+            status = "current" if node_id == focus else node.get("status", "todo")
+            _, fill, border, _, line = STATUSES.get(status, STATUSES["todo"])
+            style = "rounded,filled" + ("" if line == "solid" else f",{line}")
+            attrs += [f'fillcolor="{fill}"', f'color="{border}"', f'style="{style}"']
+            if node_id == focus:
+                attrs.append("penwidth=2.2")
         lines.append(f'  "{node_id}" [{", ".join(attrs)}];')
+    if routes:
+        # Keep sibling routes on one row so side links never look like parentage.
+        lines.append("  { rank=same; " + " ".join(f'"{route}";' for route in routes) + " }")
 
     for edge in edges:
         source, target = edge["from"], edge["to"]
-        if source not in ids or target not in ids:
-            raise ValueError(f"Edge {source} → {target} references a hidden or missing node.")
         label = edge.get("label")
-        attrs = f' [style=dashed, color="#375E86", label={quote(label)}]' if label else ""
+        if label:
+            # A link back into a main route must not push that route down a level.
+            constraint = "false" if target in routes else "true"
+            attrs = (f' [style=dashed, color="#375E86", penwidth=1.2, constraint={constraint},'
+                     f' label={quote("  " + label + "  ")}]')
+        else:
+            attrs = ""
         lines.append(f'  "{source}" -> "{target}"{attrs};')
     return "\n".join([*lines, "}"])
 
@@ -81,7 +156,7 @@ def render(model_path, directory):
         ["dot", "-Tsvg"], input=source, capture_output=True, check=True, timeout=30,
     ).stdout
     svg = svg[svg.index(b"<svg"):].decode("utf-8")
-    topic = next(node["label"] for node in model["nodes"] if node["id"] == "ROOT")
+    topic = next(node.get("title") or node["label"] for node in model["nodes"] if node["id"] == "ROOT")
     template = Path(__file__).with_name("map-fragment.html").read_text(encoding="utf-8")
     revision = hashlib.sha256((template + topic + svg).encode("utf-8") + png).hexdigest()[:16]
     fields = {"MAP_REVISION": revision, "MAP_TOPIC": escape(topic, quote=True), "MAP_SVG": svg}

@@ -9,6 +9,7 @@ Maintain one evolving map per decision. Use the user's language and respond to t
 
 ## Keep each route addressable
 
+- Write every node, link, and reply in plain words the user would say themselves. Phrase the root as the question being decided and each route as what would actually be done, such as “先人工帮客户整理报价” rather than “B · 人工服务 · 当前”. Keep IDs and statuses out of the wording; the map shows them separately.
 - Put the decision and genuinely shared constraints at the root. Give routes stable IDs such as A and B, and subroutes IDs such as A1. Keep each ID when renaming or moving a route. Retain parked, rejected, and superseded routes in the index with a short reason. Label new suggestions and combined plans as candidates.
 - Use the latest map and its route index in the chat as the starting point. Track focus separately from status. Switching to another route preserves what was learned in the previous one. Reopening a parked route restores its earlier findings and unresolved questions.
 - Keep each route's premises, evidence, and open questions separate. Record a short source or scope when it matters, such as “B 的 3 次访谈：已用旧报价的客户” or “A 的待验证假设”. When prior context is missing, use the visible information and ask for the last map if missing routes affect the decision.
@@ -28,9 +29,9 @@ Maintain one evolving map per decision. Use the user's language and respond to t
 
 ```mermaid
 flowchart TD
-    Q["决策问题"] --> A["A · 路线一 · 当前"]
-    Q --> B["B · 路线二 · 搁置"]
-    A -. 共用验证 .-> B
+    Q["一个人、四周内，怎么验证报价工具有没有人要？"] --> A["直接做个网页（A，正在聊）"]
+    Q --> B["先人工帮客户整理报价（B，先放一放）"]
+    B -. 整理出的样本以后给网页用 .-> A
 ```
 
 Use one to three short bullets for what changed, the cross-route implication, or a test. When proposing a test, state what result would change the decision if the evidence supports a meaningful threshold.

@@ -10,19 +10,27 @@ Write the current view to `view.json` in that directory. Use this shape:
 {
   "focus": "B",
   "nodes": [
-    {"id": "ROOT", "label": "四周内验证报价管理需求"},
-    {"id": "A", "label": "网页导入 · 待探索"},
-    {"id": "B", "label": "人工整理 · 在检验"}
+    {"id": "ROOT", "title": "一个人、四周内，怎么验证报价工具有没有人要？"},
+    {"id": "A", "title": "直接做个网页", "status": "todo", "note": "卡在：客户不想重新填一遍"},
+    {"id": "B", "title": "先人工帮客户整理报价", "note": "3 个客户愿意把旧报价发过来"},
+    {"id": "C", "title": "给一份表格模板", "status": "parked", "note": "等 B 有结果再说"}
   ],
   "edges": [
     {"from": "ROOT", "to": "A"},
     {"from": "ROOT", "to": "B"},
-    {"from": "B", "to": "A", "label": "提供旧报价样本"}
+    {"from": "ROOT", "to": "C"},
+    {"from": "B", "to": "A", "label": "整理出的样本以后给网页用"}
   ]
 }
 ```
 
-`ROOT` is reserved for the decision node. Route labels already get their IDs from the renderer. Use a label on a cross-link and omit it on a tree edge. Set `focus` to `null` when there is no focused route. Include both ends of every drawn edge. Keep omitted branches in the conversation's text index.
+`ROOT` is reserved for the decision node; write its `title` as the question being decided. For every route:
+
+- `title`: what the route actually does, as a short plain phrase someone outside the chat would understand, such as “先人工帮客户整理报价”. Do not pack the ID, status, or jargon into it.
+- `status`: one of `todo` (还没聊), `testing` (在试), `candidate` (新想法), `chosen` (就这么办), `parked` (先放一放), `rejected` (不做了). The renderer shows the ID and the status in plain words and styles the node. The focused route is always shown as 正在聊.
+- `note`: optional, one sentence on the most important thing known or blocking, such as “卡在：客户不想重新填一遍”. Leave it out rather than repeating the title.
+
+Use a `label` only on a cross-link, written as a plain sentence about what flows between the routes, such as “整理出的样本以后给网页用”. Omit it on a tree edge. Draw a combined plan as a node fed by labeled links from its source routes, not as another child of `ROOT`. Draw only the two or three links that matter for the current decision. Set `focus` to `null` when there is no focused route. Include both ends of every drawn edge. Keep omitted branches in the conversation's text index. The older `label` field on nodes still renders.
 
 Run `python3 /absolute/path/to/scripts/branch_map.py render /absolute/path/to/view.json /absolute/output/directory`. The printed PNG path and its sibling `.html` preserve the view for that turn.
 
