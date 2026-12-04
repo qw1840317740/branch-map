@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branch Map 点击演示</title>
+<style>
+/* VOICE calm, practical: a working tool in its housing.
+   IDEA a chat window with the map living inside it, as in Claude.
+   PICTURE the real map view, large, top left; the conversation it drives on the right.
+   COLOUR the map's own deep teal and mint; white ground, dark ink; night keeps the same.
+   TYPE system CJK sans, four sizes. LAYOUT map 2/3, chat 1/3; stacks below 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121719);--panel:light-dark(#f3f7f7,#1a2124);--ink:light-dark(#1b313c,#e6edf0);--muted:light-dark(#5f7480,#93a4ab);--teal:light-dark(#183642,#2b5466);--mint:light-dark(#d9f3e7,#173a2e);--line:light-dark(#dbe4e7,#2c373c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+header{padding:24px max(4vw,16px) 8px;max-width:1400px;margin:0 auto}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.lede{margin:0;color:var(--muted);font-size:15px;max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:20px;padding:16px max(4vw,16px) 32px;max-width:1400px;margin:0 auto;align-items:start}
+.stage{border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--bg)}
+.stage-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 6px 10px;font-size:13px;color:var(--muted)}
+#view{display:block;width:100%;height:560px;border:0}
+button{font:inherit;color:inherit}
+#reset{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:var(--panel);cursor:pointer;font-size:13px}
+#reset:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+aside{border:1px solid var(--line);border-radius:16px;background:var(--panel);display:flex;flex-direction:column;height:min(640px,80vh);position:sticky;top:16px}
+aside h2{font-size:15px;margin:0;padding:14px 16px;border-bottom:1px solid var(--line)}
+#chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{padding:9px 12px;border-radius:12px;font-size:14.5px;max-width:92%;white-space:pre-wrap}
+.user{align-self:flex-end;background:var(--teal);color:#fff}
+.claude{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.typing{color:var(--muted)}
+.ctx{align-self:center;font-size:13px;color:var(--muted);background:transparent;text-align:center;max-width:100%}
+.tips{margin:0;padding:12px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{position:static;height:420px}}
+@media (prefers-reduced-motion:no-preference){.msg{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header>
+  <h1>点图上的路线，对话直接接着走</h1>
+  <p class="lede">这是 Branch Map MCP App 的演示。左边是在 Claude 对话里会显示的那张图，右边模拟对话。点一条路线：「聊这条」会直接发出消息；「先放一放」「不做了」只改图，不打断对话。</p>
+</header>
+<main>
+  <section class="stage">
+    <div class="stage-head"><span>分叉图（和 Claude 里显示的是同一个界面）</span><button id="reset" type="button">重置</button></div>
+    <iframe id="view" title="分叉图"></iframe>
+  </section>
+  <aside>
+    <h2>对话</h2>
+    <div id="chat" aria-live="polite"><div class="msg claude">我把四条路线和一个合起来的新想法画在左边了。点任意一条试试。</div></div>
+    <p class="tips">演示里 Claude 的回复是预先写好的。在真的 Claude 里，第一次点「聊这条」会问你是否允许这个应用发消息。</p>
+  </aside>
+</main>
+<script type="module" src="host.js"></script>
+</body>
+</html>
