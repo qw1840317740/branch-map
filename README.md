@@ -1,7 +1,7 @@
 <div align="center">
   <img src="assets/banner.svg" alt="Branch Map：边聊边画，跨路线综合" width="100%">
   <p><strong>用 Codex 头脑风暴时，把每条路线、每次转向和最后的合流留在同一张图里。</strong></p>
-  <p><a href="#start">快速开始</a> · <a href="#demo">看演示</a> · <a href="#install">安装</a></p>
+  <p><a href="#start">快速开始</a> · <a href="#demo">看演示</a> · <a href="#install">安装</a> · <a href="#english">English</a></p>
 </div>
 
 <a id="start"></a>
@@ -81,3 +81,17 @@ cp -R branch-map/skills/branch-map/. ~/.agents/skills/branch-map/
 图默认跟着当前对话走。说「把当前分叉图保存成 Markdown」会生成 `branch-map.md`，也可以指定路径。下一次会话可输入「`$branch-map` 从 `branch-map.md` 继续，先展开 B」。支持 Mermaid 的客户端会画图，也可以请 Codex 用同一组路线编号给出纯文字版。
 
 [查看 Skill 源文件](skills/branch-map/SKILL.md) · [查看可直接续聊的 Markdown 示例](examples/quote-map.md)
+
+<a id="english"></a>
+
+## English
+
+Branch Map is a Codex skill for brainstorming. As you talk, it keeps every option, change of direction and final merge on one map, so you can switch between routes without losing what each one found. It can send a new image each round or keep an auto-refreshing preview page open, and it saves the map as Markdown so the next session can pick up where you left off.
+
+```bash
+codex plugin marketplace add qw1840317740/branch-map
+codex plugin add branch-map@branch-map
+```
+
+Then type `$branch-map` in a new Codex session. Images need Python 3.8+ and Graphviz `dot`; without them it falls back to Mermaid or text. [Walkthrough (Chinese)](examples/quote-workflow.md)
+
